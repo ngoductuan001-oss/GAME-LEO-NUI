@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Leo Núi Chinh Phục Tri Thức - Khoa Học 5: Sinh Sản Của Thực Vật Có Hoa</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome 6 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Google Fonts: Baloo 2 & Montserrat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800;900&family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Canvas Confetti Library -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    * {
+      font-family: 'Montserrat', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      box-sizing: border-box;
+      touch-action: manipulation;
+    }
+    .font-game {
+      font-family: 'Baloo 2', cursive, sans-serif;
+    }
+
+    /* Wooden 3D Signboard */
+    .wood-board-main {
+      background: linear-gradient(180deg, #9a4e1a 0%, #6d3309 45%, #4a2104 100%);
+      box-shadow: 0 5px 0 #281102, 0 10px 24px rgba(0,0,0,0.7), inset 0 2px 4px rgba(255,255,255,0.4);
+      border: 3.5px solid #fbbf24;
+      position: relative;
+    }
+    .wood-board-main::before, .wood-board-main::after {
+      content: '🌿';
+      position: absolute;
+      top: -10px;
+      font-size: 24px;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+    }
+    .wood-board-main::before { left: -8px; transform: rotate(-25deg); }
+    .wood-board-main::after { right: -8px; transform: rotate(25deg); }
+
+    .wood-text-3d {
+      color: #fffbeb;
+      text-shadow: 
+        0 2px 0 #f59e0b,
+        0 4px 0 #d97706,
+        0 6px 0 #92400e,
+        0 8px 0 #451a03,
+        0 10px 16px rgba(0,0,0,0.9);
+      letter-spacing: 1px;
+    }
+
+    .lesson-title-badge {
+      background: linear-gradient(180deg, #15803d 0%, #166534 100%);
+      border: 2px solid #86efac;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.4), inset 0 1px 2px rgba(255,255,255,0.35);
+    }
+
+    .title-sub-ribbon {
+      background: linear-gradient(180deg, #1e3a8a 0%, #0f172a 100%);
+      border: 1.5px solid #38bdf8;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.5), inset 0 1px 2px rgba(255,255,255,0.3);
+    }
+
+    .ribbon-red {
+      background: linear-gradient(180deg, #e11d48 0%, #be123c 50%, #881337 100%);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.45), inset 0 1px 2px rgba(255,255,255,0.35);
+      border-top: 1px solid #fda4af;
+      border-bottom: 2px solid #4c0519;
+    }
+
+    /* Parchment Question Board */
+    .parchment-container {
+      background: #fdfbf7;
+      background-image: 
+        radial-gradient(#eeddbd 15%, transparent 16%),
+        radial-gradient(#f7ebd1 15%, transparent 16%);
+      background-size: 16px 16px;
+      background-position: 0 0, 8px 8px;
+      border: 3.5px solid #d4b584;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4), inset 0 0 30px rgba(180, 140, 90, 0.2);
+    }
+
+    .glass-hud-panel {
+      background: linear-gradient(180deg, rgba(14, 38, 64, 0.95) 0%, rgba(8, 22, 38, 0.98) 100%);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(8px);
+    }
+
+    /* Option Rows */
+    .choice-row {
+      transition: all 0.15s ease;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 3px 0 #94a3b8;
+      cursor: pointer;
+    }
+    .choice-row:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 0 #64748b;
+      border-color: #38bdf8;
+    }
+    .choice-row:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 #94a3b8;
+    }
+    .choice-row.selected {
+      background: linear-gradient(180deg, #fef9c3 0%, #fef08a 50%, #fde047 100%) !important;
+      border-color: #ca8a04 !important;
+      box-shadow: 0 3px 0 #854d0e !important;
+      color: #713f12 !important;
+    }
+    .choice-row.correct {
+      background: linear-gradient(180deg, #dcfce7 0%, #86efac 100%) !important;
+      border-color: #16a34a !important;
+      box-shadow: 0 3px 0 #15803d !important;
+      color: #064e3b !important;
+      animation: flash-correct 0.4s ease 2;
+    }
+    .choice-row.wrong {
+      background: linear-gradient(180deg, #fee2e2 0%, #fca5a5 100%) !important;
+      border-color: #dc2626 !important;
+      box-shadow: 0 3px 0 #b91c1c !important;
+      color: #7f1d1d !important;
+      animation: shake-wrong 0.35s ease;
+    }
+
+    @keyframes flash-correct {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    @keyframes shake-wrong {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    .circle-tool-btn {
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      border: 1.5px solid #93c5fd;
+      box-shadow: 0 2px 0 #1e40af, 0 3px 6px rgba(0,0,0,0.3);
+      transition: all 0.15s ease;
+    }
+    .circle-tool-btn:hover {
+      transform: scale(1.1);
+    }
+    .circle-tool-btn:active {
+      transform: translateY(2px);
+    }
+
+    .milestone-node {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      transition: all 0.2s ease;
+    }
+    .milestone-node.passed {
+      background: #22c55e;
+      color: #ffffff;
+      border: 2px solid #86efac;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    .milestone-node.current {
+      background: #3b82f6;
+      color: #ffffff;
+      border: 2.5px solid #fde047;
+      transform: scale(1.15);
+      box-shadow: 0 0 12px #60a5fa;
+      z-index: 10;
+      animation: pulse-active 1.5s infinite;
+    }
+    .milestone-node.locked {
+      background: #334155;
+      color: #94a3b8;
+      border: 1.5px solid #475569;
+    }
+    @keyframes pulse-active {
+      0%, 100% { transform: scale(1.12); }
+      50% { transform: scale(1.24); }
+    }
+
+    .climber-character {
+      animation: subtle-climb 3s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+    @keyframes subtle-climb {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-3px) rotate(-1.5deg); }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-1 sm:p-3 overflow-x-hidden">
+
+  <!-- Main Game Outer Frame -->
+  <div id="gameMainFrame" class="relative w-full max-w-[1240px] min-h-[92vh] sm:min-h-[720px] bg-slate-900 rounded-2xl sm:rounded-[28px] overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.9)] border-2 sm:border-[4px] border-amber-800/80 flex flex-col justify-between select-none">
+    
+    <!-- Mountain Background Graphic -->
+    <div class="absolute inset-0 -z-10 bg-gradient-to-b from-[#1e588c] via-[#4383be] to-[#0f2e1e] overflow-hidden pointer-events-none">
+      <div class="absolute top-2 right-[20%] sm:right-[28%] w-48 sm:w-72 h-48 sm:h-72 bg-amber-200/25 rounded-full blur-3xl"></div>
+      <div class="absolute -top-10 right-[25%] sm:right-[32%] w-24 sm:w-36 h-24 sm:h-36 bg-yellow-100 rounded-full blur-xl opacity-80"></div>
+      
+      <svg class="absolute inset-0 w-full h-full" preserveAspectRatio="none" viewBox="0 0 1200 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="snowSummitGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="50%" stop-color="#dbeafe"/>
+            <stop offset="100%" stop-color="#94a3b8"/>
+          </linearGradient>
+          <linearGradient id="rockCliffGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#475569"/>
+            <stop offset="50%" stop-color="#1e293b"/>
+            <stop offset="100%" stop-color="#0f172a"/>
+          </linearGradient>
+        </defs>
+
+        <polygon points="780,50 490,520 1080,520" fill="url(#rockCliffGrad)"/>
+        <polygon points="780,50 720,180 750,210 780,170 820,220 850,170" fill="url(#snowSummitGrad)"/>
+        
+        <!-- Summit Flag -->
+        <line x1="780" y1="50" x2="780" y2="16" stroke="#78350f" stroke-width="4"/>
+        <polygon points="780,16 830,30 780,44" fill="#ef4444"/>
+        <circle cx="780" cy="16" r="4.5" fill="#facc15"/>
+
+        <polygon points="980,260 680,720 1200,720" fill="#1e293b" opacity="0.9"/>
+        <polygon points="260,320 0,800 620,800" fill="#0f172a"/>
+        <path d="M0,580 Q320,500 640,620 T1200,540 L1200,800 L0,800 Z" fill="#064e3b" opacity="0.8"/>
+
+        <!-- Winding Hiking Path -->
+        <path d="M 780 75 Q 750 140 790 190 T 730 270 T 790 350 T 720 430 T 780 510 T 710 590 T 770 670 T 720 760" 
+              fill="none" stroke="#eedcc3" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+        <path d="M 780 75 Q 750 140 790 190 T 730 270 T 790 350 T 720 430 T 780 510 T 710 590 T 770 670 T 720 760" 
+              fill="none" stroke="#8c6239" stroke-width="4" stroke-dasharray="10 8" opacity="0.9"/>
+      </svg>
+    </div>
+
+    <!-- Header Section -->
+    <header class="relative z-20 flex flex-col gap-1.5 px-3 sm:px-6 pt-2.5 sm:pt-3.5">
+      
+      <!-- Top Row: Profile HUD & Fullscreen/Timer -->
+      <div class="flex items-center justify-between w-full">
+        <!-- Player Info Badge -->
+        <div class="glass-hud-panel rounded-xl sm:rounded-2xl p-1.5 sm:p-2 px-3 sm:px-4 flex items-center gap-2 sm:gap-3 shadow-lg">
+          <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 border-amber-400 bg-gradient-to-b from-sky-400 to-blue-700 p-0.5 overflow-hidden shadow flex-shrink-0 flex items-center justify-center">
+            <svg viewBox="0 0 64 64" class="w-full h-full">
+              <circle cx="32" cy="24" r="14" fill="#fed7aa"/>
+              <path d="M18 19 Q32 8 46 19 Q46 25 18 19" fill="#15803d"/>
+              <circle cx="28" cy="24" r="2.5" fill="#0f172a"/>
+              <circle cx="36" cy="24" r="2.5" fill="#0f172a"/>
+              <path d="M28 29 Q32 34 36 29" stroke="#c2410c" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <rect x="18" y="38" width="28" height="24" rx="8" fill="#ea580c"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-game text-xs sm:text-base font-extrabold text-amber-300 leading-tight">Nhà Thám Hiểm</div>
+            <div class="flex items-center gap-2 mt-0.5">
+              <div class="flex items-center gap-1 text-yellow-300 font-extrabold text-[11px] sm:text-sm">
+                <i class="fa-solid fa-star text-amber-400 text-xs"></i>
+                <span id="playerScore">1.350</span> <span class="text-[10px] text-slate-300">điểm</span>
+              </div>
+              <div class="flex items-center gap-1 text-red-500 font-black text-xs sm:text-sm">
+                <i class="fa-solid fa-heart drop-shadow"></i>
+                <span id="playerLivesNum" class="text-white font-bold">3</span>
+              </div>
+              <button onclick="buyLife()" title="Mua thêm mạng (+1 mạng với 30 xu)" class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white flex items-center justify-center font-black text-[10px] shadow transition active:scale-95 cursor-pointer">
+                +
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Right: Fullscreen & Timer -->
+        <div class="flex items-center gap-2">
+          <button onclick="toggleFullscreen()" id="btnFullscreen" class="circle-tool-btn w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-white text-xs sm:text-base cursor-pointer hover:scale-110 transition shadow-md" title="Toàn màn hình">
+            <i class="fa-solid fa-expand"></i>
+          </button>
+
+          <div class="glass-hud-panel rounded-xl sm:rounded-2xl px-3 sm:px-5 py-1 sm:py-2 flex items-center gap-2 sm:gap-2.5 shadow-lg border border-sky-400/50">
+            <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-amber-500/25 text-amber-400 flex items-center justify-center text-sm sm:text-base animate-pulse">
+              <i class="fa-solid fa-clock"></i>
+            </div>
+            <div>
+              <div class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-slate-300 leading-none">THỜI GIAN</div>
+              <div id="timerDisplay" class="font-game text-lg sm:text-2xl font-black text-amber-300 leading-tight">00:45</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Title Board: Enlarged & Balanced -->
+      <div class="flex flex-col items-center w-full max-w-[760px] mx-auto mt-1">
+        <div class="wood-board-main px-4 sm:px-10 py-2 sm:py-3 rounded-2xl sm:rounded-3xl flex flex-col items-center text-center w-full shadow-2xl">
+          <div class="lesson-title-badge px-3.5 py-0.5 rounded-lg mb-1 shadow">
+            <span class="font-game text-xs sm:text-sm font-black text-emerald-100 uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-seedling text-yellow-300"></i> MÔN KHOA HỌC 5
+            </span>
+          </div>
+
+          <h1 class="font-game text-2xl sm:text-4xl lg:text-[44px] font-black tracking-wider wood-text-3d leading-tight py-0.5 drop-shadow-xl">
+            LEO NÚI CHINH PHỤC TRI THỨC
+          </h1>
+
+          <div class="title-sub-ribbon px-4 sm:px-6 py-1 rounded-xl mt-1">
+            <h2 class="font-game text-xs sm:text-sm lg:text-base font-black text-yellow-300 tracking-wide uppercase">
+              BÀI: SINH SẢN CỦA THỰC VẬT CÓ HOA
+            </h2>
+          </div>
+        </div>
+
+        <div class="ribbon-red px-5 sm:px-9 py-1 rounded-full text-white text-xs sm:text-sm font-bold tracking-wide -mt-2.5 z-10 text-center shadow-lg">
+          Mỗi câu đúng là một bước tiến lên đỉnh cao!
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Gameplay Area -->
+    <main class="relative z-10 flex flex-col lg:grid lg:grid-cols-12 gap-3 sm:gap-4 px-3 sm:px-6 flex-1 items-stretch my-2">
+      
+      <!-- LEFT COLUMN: Journey Stages & Climber Character -->
+      <aside class="order-2 lg:order-1 lg:col-span-3 flex lg:flex-col justify-between items-center lg:items-stretch gap-2">
+        
+        <!-- 10 Stages Ladder Box (No scroll, large font) -->
+        <div class="glass-hud-panel rounded-2xl p-2.5 sm:p-3 flex flex-col gap-1 w-full shadow-xl">
+          <div class="text-xs sm:text-sm font-black uppercase text-amber-300 tracking-wider flex items-center gap-1.5 pb-1 border-b border-slate-700/80">
+            <i class="fa-solid fa-route text-amber-400"></i> HÀNH TRÌNH LEO NÚI
+          </div>
+
+          <div class="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-amber-950/70 border border-amber-500/40 text-amber-200 text-xs sm:text-sm font-bold">
+            <div class="w-6 h-6 rounded-lg bg-amber-500/30 flex items-center justify-center text-amber-300 text-xs">
+              <i class="fa-solid fa-crown"></i>
+            </div>
+            <span>ĐỈNH NÚI TUYẾT</span>
+          </div>
+
+          <div id="stageNodesTrack" class="flex flex-col-reverse gap-1 py-1">
+            <!-- Rendered by JS without scrolling -->
+          </div>
+        </div>
+
+        <!-- Climber Character at Rocky Peak -->
+        <div class="hidden lg:flex relative w-full flex-col items-center mt-auto">
+          <div class="climber-character relative -mb-3 z-20">
+            <svg viewBox="0 0 160 190" class="w-28 sm:w-36 h-36 sm:h-44 drop-shadow-[0_10px_15px_rgba(0,0,0,0.6)]">
+              <path d="M60 90 C45 105 35 130 55 145 C75 160 85 130 65 105" stroke="#d97706" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <path d="M50 145 L95 185" stroke="#d97706" stroke-width="4" stroke-dasharray="6 4" fill="none"/>
+              <rect x="35" y="80" width="30" height="42" rx="10" fill="#15803d" stroke="#166534" stroke-width="3"/>
+              <rect x="40" y="90" width="20" height="12" rx="4" fill="#16a34a"/>
+              <circle cx="45" cy="112" r="3" fill="#facc15"/>
+              <path d="M60 75 L105 75 L112 130 L55 130 Z" fill="#ea580c"/>
+              <path d="M82 75 L82 130" stroke="#c2410c" stroke-width="3"/>
+              <path d="M68 75 L82 90 L96 75" stroke="#fef08a" stroke-width="4" fill="none"/>
+              <rect x="62" y="128" width="18" height="36" rx="6" fill="#1e3a8a"/>
+              <rect x="86" y="128" width="18" height="36" rx="6" fill="#1e3a8a"/>
+              <path d="M58 158 L82 158 L82 172 L52 172 Z" fill="#78350f"/>
+              <path d="M86 158 L110 158 L116 172 L86 172 Z" fill="#78350f"/>
+              <rect x="50" y="168" width="34" height="6" rx="2" fill="#451a03"/>
+              <rect x="84" y="168" width="34" height="6" rx="2" fill="#451a03"/>
+              <circle cx="82" cy="50" r="22" fill="#fed7aa"/>
+              <path d="M76 56 Q83 65 92 56" stroke="#9a3412" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <ellipse cx="76" cy="48" rx="3.5" ry="4.5" fill="#0f172a"/>
+              <ellipse cx="90" cy="48" rx="3.5" ry="4.5" fill="#0f172a"/>
+              <circle cx="75" cy="46" r="1.5" fill="#ffffff"/>
+              <circle cx="89" cy="46" r="1.5" fill="#ffffff"/>
+              <ellipse cx="70" cy="54" rx="3" ry="2" fill="#fca5a5" opacity="0.8"/>
+              <ellipse cx="96" cy="54" rx="3" ry="2" fill="#fca5a5" opacity="0.8"/>
+              <path d="M58 45 C58 22 106 22 106 45 Z" fill="#dc2626"/>
+              <rect x="54" y="42" width="56" height="7" rx="3.5" fill="#b91c1c"/>
+              <circle cx="82" cy="34" r="5" fill="#fef08a"/>
+            </svg>
+          </div>
+          <div class="w-full h-10 bg-gradient-to-t from-slate-950 via-stone-800 to-stone-700 rounded-t-2xl border-t-2 border-stone-500 shadow-2xl relative flex items-center justify-center">
+            <div class="text-[10px] font-extrabold text-stone-300 tracking-wider">MỎM ĐÁ CHINH PHỤC</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER COLUMN: Question Card & Instant Feedback -->
+      <section class="order-1 lg:order-2 lg:col-span-6 flex flex-col justify-between py-1">
+        
+        <div class="parchment-container rounded-2xl sm:rounded-3xl p-3 sm:p-5 relative flex flex-col justify-between shadow-2xl flex-1 min-h-[360px] sm:min-h-[420px]">
+          
+          <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-[#0d2238] border-2 border-[#38bdf8] text-amber-300 font-game px-5 sm:px-6 py-0.5 rounded-full text-xs sm:text-base font-black shadow-lg">
+            <span id="stageBadgeText">CHẶNG 1 / 10</span>
+          </div>
+
+          <!-- Welcome / Start Container -->
+          <div id="startGreetingBox" class="mt-4 mb-2 flex-1 flex flex-col items-center justify-center text-center p-3 sm:p-4">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-tr from-amber-400 to-yellow-200 text-amber-950 flex items-center justify-center text-3xl sm:text-4xl shadow-lg animate-bounce mb-3">
+              🌄
+            </div>
+            <h3 class="text-slate-900 font-game text-xl sm:text-2xl font-black leading-snug">
+              Chào mừng bạn đến với Thử thách Leo Núi!
+            </h3>
+            <p class="text-slate-700 text-xs sm:text-sm font-semibold mt-1 max-w-md">
+              Mỗi câu trả lời đúng là một bước tiến vượt bậc lên đỉnh núi vinh quang. Hãy giữ vững sự tự tin và tư duy sắc bén nhé!
+            </p>
+
+            <button onclick="startGameAction()" class="mt-4 bg-gradient-to-r from-emerald-600 via-green-500 to-emerald-600 hover:from-emerald-500 hover:to-green-400 text-white font-game text-base sm:text-lg font-black px-8 py-2.5 rounded-2xl shadow-xl hover:scale-105 active:scale-95 transition cursor-pointer">
+              🚀 BẮT ĐẦU CHƠI NGAY
+            </button>
+          </div>
+
+          <!-- Active Question Section (Initially hidden until start) -->
+          <div id="questionContentBox" class="hidden mt-3 sm:mt-4 mb-2 flex-1 flex flex-col justify-center">
+            <div class="flex items-center justify-between mb-1.5">
+              <span id="topicTag" class="text-[10px] sm:text-xs font-extrabold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full border border-emerald-300 uppercase tracking-wide">
+                🌿 Cơ quan sinh sản
+              </span>
+              <span id="shieldIndicator" class="hidden text-[10px] sm:text-xs font-bold text-blue-900 bg-blue-100 px-2.5 py-0.5 rounded-full border border-blue-400 animate-pulse">
+                <i class="fa-solid fa-shield text-blue-600"></i> Khiên BẬT
+              </span>
+            </div>
+
+            <h3 id="questionText" class="text-slate-900 font-game text-base sm:text-xl lg:text-2xl font-bold leading-snug text-center py-2">
+              Đang tải câu hỏi Khoa học 5...
+            </h3>
+
+            <!-- Instant Feedback Banner -->
+            <div id="resultFeedbackBanner" class="hidden my-1 py-1.5 px-3 rounded-xl text-center font-game font-black text-xs sm:text-base shadow-md transition-all">
+            </div>
+
+            <!-- 4 Answer Options -->
+            <div id="choicesGrid" class="grid grid-cols-1 gap-2 my-2">
+              <button onclick="selectOption(0)" id="choice-0" class="choice-row group w-full rounded-xl sm:rounded-2xl p-2.5 px-3.5 flex items-center gap-3 text-left active:scale-[0.99]">
+                <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#1d4ed8] text-white font-game font-black text-sm sm:text-base flex items-center justify-center shadow flex-shrink-0 group-hover:scale-105 transition">A</span>
+                <span class="choice-text text-slate-800 font-bold text-xs sm:text-base flex-1 leading-normal">Phương án A</span>
+              </button>
+
+              <button onclick="selectOption(1)" id="choice-1" class="choice-row group w-full rounded-xl sm:rounded-2xl p-2.5 px-3.5 flex items-center gap-3 text-left active:scale-[0.99]">
+                <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#15803d] text-white font-game font-black text-sm sm:text-base flex items-center justify-center shadow flex-shrink-0 group-hover:scale-105 transition">B</span>
+                <span class="choice-text text-slate-800 font-bold text-xs sm:text-base flex-1 leading-normal">Phương án B</span>
+              </button>
+
+              <button onclick="selectOption(2)" id="choice-2" class="choice-row group w-full rounded-xl sm:rounded-2xl p-2.5 px-3.5 flex items-center gap-3 text-left active:scale-[0.99]">
+                <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#ea580c] text-white font-game font-black text-sm sm:text-base flex items-center justify-center shadow flex-shrink-0 group-hover:scale-105 transition">C</span>
+                <span class="choice-text text-slate-800 font-bold text-xs sm:text-base flex-1 leading-normal">Phương án C</span>
+              </button>
+
+              <button onclick="selectOption(3)" id="choice-3" class="choice-row group w-full rounded-xl sm:rounded-2xl p-2.5 px-3.5 flex items-center gap-3 text-left active:scale-[0.99]">
+                <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#6366f1] text-white font-game font-black text-sm sm:text-base flex items-center justify-center shadow flex-shrink-0 group-hover:scale-105 transition">D</span>
+                <span class="choice-text text-slate-800 font-bold text-xs sm:text-base flex-1 leading-normal">Phương án D</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Reward Banner -->
+          <div class="mt-2 bg-[#3a200e] border-2 border-[#93521d] rounded-xl p-1.5 sm:p-2 px-3 sm:px-4 flex items-center justify-between text-amber-100 shadow-md">
+            <div class="flex items-center gap-2">
+              <div class="text-xl sm:text-2xl text-amber-400 drop-shadow">🏆</div>
+              <div>
+                <div class="text-[8px] sm:text-[9px] uppercase font-bold text-amber-300 tracking-wider leading-none">PHẦN THƯỞNG CHẶNG</div>
+                <div class="text-[10px] sm:text-xs font-medium text-slate-200">Trả lời đúng để nhận:</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5 font-game font-black text-xs sm:text-base text-yellow-300">
+              <span class="flex items-center gap-1"><i class="fa-solid fa-star text-amber-400"></i> +20 điểm</span>
+              <span class="flex items-center gap-1"><i class="fa-solid fa-coins text-yellow-400"></i> +10 xu</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hint strip -->
+        <div class="bg-[#0b1f36]/90 border border-blue-500/40 rounded-xl px-3 sm:px-4 py-1.5 mt-2 flex items-center gap-2.5 text-xs sm:text-sm text-blue-100 shadow">
+          <i class="fa-solid fa-lightbulb text-yellow-400 text-sm sm:text-base animate-bounce flex-shrink-0"></i>
+          <span id="hintTipText">Mẹo nhỏ: Đọc kỹ câu hỏi và chọn đáp án chính xác nhất nhé!</span>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Progress & Power-ups -->
+      <aside class="order-3 lg:col-span-3 flex flex-col justify-between py-1 gap-2.5">
+        
+        <!-- Power-ups Box -->
+        <div class="glass-hud-panel rounded-2xl p-3 flex flex-col gap-2 shadow-lg">
+          <div class="text-xs font-black uppercase text-amber-300 tracking-wider pb-1 border-b border-slate-700/80">
+            VẬT PHẨM HỖ TRỢ
+          </div>
+
+          <button onclick="useItemEliminate()" id="btnItemEliminate" class="w-full bg-slate-900/80 hover:bg-slate-800 border border-blue-400/40 rounded-xl p-2 flex items-center justify-between transition group cursor-pointer active:scale-98">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center text-sm group-hover:scale-110 transition">
+                <i class="fa-solid fa-magnifying-glass"></i>
+              </div>
+              <div class="text-left">
+                <div class="text-xs sm:text-sm font-bold text-white leading-tight">Gợi ý</div>
+                <div class="text-[9px] sm:text-[10px] text-slate-300">loại 1 đáp án sai</div>
+              </div>
+            </div>
+            <span id="badgeEliminate" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-emerald-500 text-slate-950 font-black text-xs flex items-center justify-center shadow">2</span>
+          </button>
+
+          <button onclick="useItemTime()" id="btnItemTime" class="w-full bg-slate-900/80 hover:bg-slate-800 border border-amber-400/40 rounded-xl p-2 flex items-center justify-between transition group cursor-pointer active:scale-98">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-sm group-hover:scale-110 transition">
+                <i class="fa-solid fa-lightbulb"></i>
+              </div>
+              <div class="text-left">
+                <div class="text-xs sm:text-sm font-bold text-white leading-tight">Thêm thời gian</div>
+                <div class="text-[9px] sm:text-[10px] text-amber-300">+30 giây</div>
+              </div>
+            </div>
+            <span id="badgeTime" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-emerald-500 text-slate-950 font-black text-xs flex items-center justify-center shadow">1</span>
+          </button>
+
+          <button onclick="useItemShield()" id="btnItemShield" class="w-full bg-slate-900/80 hover:bg-slate-800 border border-indigo-400/40 rounded-xl p-2 flex items-center justify-between transition group cursor-pointer active:scale-98">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-sm group-hover:scale-110 transition">
+                <i class="fa-solid fa-shield-halved"></i>
+              </div>
+              <div class="text-left">
+                <div class="text-xs sm:text-sm font-bold text-white leading-tight">Bảo vệ</div>
+                <div class="text-[9px] sm:text-[10px] text-indigo-300">không mất mạng</div>
+              </div>
+            </div>
+            <span id="badgeShield" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-emerald-500 text-slate-950 font-black text-xs flex items-center justify-center shadow">1</span>
+          </button>
+        </div>
+
+        <!-- Progress Gauge Panel -->
+        <div class="glass-hud-panel rounded-2xl p-3 flex flex-col items-center text-center shadow-lg mt-auto">
+          <div class="text-xs font-black uppercase text-blue-300 tracking-wider mb-1">
+            TIẾN ĐỘ LEO NÚI
+          </div>
+
+          <div class="relative w-20 h-20 my-1 flex items-center justify-center">
+            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+              <path class="text-slate-800" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+              <path id="progressRadial" class="text-sky-400 transition-all duration-500" stroke-dasharray="10, 100" stroke-width="3.5" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <i class="fa-solid fa-mountain text-amber-300 text-xs"></i>
+              <span id="gaugeStageText" class="font-game text-sm font-black text-white">1 / 10</span>
+            </div>
+          </div>
+
+          <div id="gaugePercentText" class="text-xs font-bold text-slate-300">
+            Đã leo được <span class="text-amber-300 font-extrabold">10%</span> chặng
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Bottom Footer Bar -->
+    <footer class="relative z-20 bg-slate-900/95 border-t border-slate-700/80 px-4 sm:px-6 py-1.5 flex items-center justify-between text-xs text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="text-emerald-400 font-bold"><i class="fa-solid fa-seedling mr-1"></i>KHOA HỌC 5</span>
+        <span>•</span>
+        <span class="text-amber-200 font-semibold">SINH SẢN CỦA THỰC VẬT CÓ HOA</span>
+      </div>
+      <div class="text-slate-300">
+        Vị trí: <strong id="altitudeLabel" class="text-amber-300">Chân núi (0m)</strong>
+      </div>
+    </footer>
+  </div>
+
+  <!-- EXPLANATION MODAL -->
+  <div id="explanationModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-slate-900 border-2 border-blue-400 rounded-3xl max-w-lg w-full p-5 shadow-2xl relative text-left">
+      <div class="flex items-center gap-3 pb-3 border-b border-slate-700">
+        <div id="modalStatusIcon" class="w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl flex-shrink-0">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <div>
+          <h3 id="modalTitle" class="font-game text-lg font-black text-white leading-tight">Chính xác!</h3>
+          <p id="modalSubtitle" class="text-xs text-slate-300">Bạn đã tiến thêm một bước lên đỉnh núi</p>
+        </div>
+      </div>
+
+      <div class="my-4 space-y-2">
+        <div class="bg-slate-800 rounded-xl p-3.5 border border-slate-700 text-sm text-slate-200">
+          <strong class="text-amber-300 block mb-1 flex items-center gap-1.5 font-bold">
+            <i class="fa-solid fa-book-open"></i> Kiến thức trọng tâm:
+          </strong>
+          <p id="modalExplanationText" class="leading-relaxed">
+            Hoa là cơ quan sinh sản của thực vật có hoa...
+          </p>
+        </div>
+      </div>
+
+      <button onclick="nextStage()" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold py-3 rounded-2xl transition shadow-lg cursor-pointer active:scale-95">
+        Tiếp tục chặng tiếp theo <i class="fa-solid fa-arrow-right ml-1"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- VICTORY MODAL -->
+  <div id="victoryModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="wood-board-main rounded-3xl max-w-md w-full p-6 text-center text-white relative shadow-2xl border-4 border-yellow-300">
+      <div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-tr from-amber-400 to-yellow-200 text-amber-950 flex items-center justify-center text-3xl shadow-xl animate-bounce mb-2">
+        🏆
+      </div>
+      
+      <h2 class="font-game text-2xl sm:text-3xl font-black wood-text-3d tracking-wider">
+        CHINH PHỤC ĐỈNH NÚI THÀNH CÔNG!
+      </h2>
+      <p class="text-xs sm:text-sm text-amber-100 mt-1">
+        Chúc mừng em đã hoàn thành xuất sắc 10 chặng bài <strong>Sinh sản của thực vật có hoa</strong>!
+      </p>
+
+      <div class="grid grid-cols-3 gap-2 my-4 bg-black/50 rounded-2xl p-3 border border-amber-500/40">
+        <div>
+          <div class="text-[9px] text-amber-300 uppercase font-bold">Tổng điểm</div>
+          <div id="finalScore" class="font-game text-xl font-black text-yellow-300">1.550</div>
+        </div>
+        <div>
+          <div class="text-[9px] text-amber-300 uppercase font-bold">Chặng</div>
+          <div class="font-game text-xl font-black text-emerald-400">10 / 10</div>
+        </div>
+        <div>
+          <div class="text-[9px] text-amber-300 uppercase font-bold">Danh hiệu</div>
+          <div class="font-game text-xs font-black text-cyan-300 mt-0.5">Nhà Thực Vật Nhí 🌟</div>
+        </div>
+      </div>
+
+      <button onclick="restartGame()" class="w-full bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 py-3 rounded-2xl font-bold transition shadow-lg text-white cursor-pointer active:scale-95">
+        <i class="fa-solid fa-rotate-right mr-1"></i> Chơi lại từ đầu
+      </button>
+    </div>
+  </div>
+
+  <!-- GAME OVER MODAL -->
+  <div id="gameOverModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="bg-slate-900 border-4 border-red-500 rounded-3xl max-w-md w-full p-5 text-center text-white relative shadow-2xl">
+      <div class="w-14 h-14 mx-auto rounded-full bg-red-600/20 text-red-500 flex items-center justify-center text-2xl mb-2">
+        <i class="fa-solid fa-heart-crack"></i>
+      </div>
+      <h3 class="font-game text-xl font-black text-red-400">CHƯA THỂ LÊN ĐỈNH NÚI!</h3>
+      <p id="gameOverReason" class="text-xs text-slate-300 mt-1">
+        Bạn đã hết mạng. Hãy thử lại để chinh phục đỉnh cao tri thức nhé!
+      </p>
+
+      <div class="my-4 bg-slate-800 p-3 rounded-2xl border border-slate-700">
+        <div class="text-xs text-slate-400">Điểm số đạt được</div>
+        <div id="gameOverScore" class="font-game text-2xl font-black text-yellow-400">1.350</div>
+      </div>
+
+      <button onclick="restartGame()" class="w-full bg-red-600 hover:bg-red-500 py-3 rounded-2xl font-bold transition text-white cursor-pointer active:scale-95">
+        <i class="fa-solid fa-arrow-rotate-left mr-1"></i> Thử Lại Ngay
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /* Ngân hàng 30 câu hỏi chuẩn xác Khoa học 5 - Sinh sản của thực vật có hoa */
+    const FULL_QUESTION_BANK = [
+      {
+        id: 1,
+        topic: "Cơ quan sinh sản",
+        question: "Cơ quan sinh sản của thực vật có hoa là bộ phận nào sau đây?",
+        choices: ["Rễ cây", "Thân cây", "Hoa", "Lá cây"],
+        correct: 2,
+        explanation: "Hoa chính là cơ quan sinh sản của thực vật có hoa. Các bộ phận chính gồm: đài hoa, cánh hoa, nhị hoa và nhuỵ hoa.",
+        tip: "Mẹo nhỏ: Hoa kết trái tạo hạt để duy trì nòi giống cho cây!"
+      },
+      {
+        id: 2,
+        topic: "Cấu tạo nhị hoa",
+        question: "Bao phấn chứa các hạt phấn mang tế bào sinh dục đực thuộc bộ phận nào?",
+        choices: ["Nhuỵ hoa", "Nhị hoa", "Đài hoa", "Cánh hoa"],
+        correct: 1,
+        explanation: "Nhị hoa (cơ quan sinh dục đực) gồm chỉ nhị và bao phấn chứa hạt phấn mang tế bào sinh dục đực.",
+        tip: "Mẹo nhỏ: Nhớ quy tắc: Nhị = Đực, Nhuỵ = Cái nhé!"
+      },
+      {
+        id: 3,
+        topic: "Cấu tạo nhuỵ hoa",
+        question: "Nhuỵ hoa (cơ quan sinh dục cái) bao gồm những bộ phận nào?",
+        choices: [
+          "Chỉ nhị, bao phấn và hạt phấn",
+          "Đầu nhuỵ, vòi nhuỵ, bầu nhuỵ và noãn",
+          "Đài hoa và cánh hoa",
+          "Bao phấn và noãn"
+        ],
+        correct: 1,
+        explanation: "Nhuỵ hoa gồm: đầu nhuỵ, vòi nhuỵ, bầu nhuỵ. Trong bầu nhuỵ chứa noãn mang tế bào sinh dục cái.",
+        tip: "Mẹo nhỏ: Noãn nằm sâu trong bầu nhuỵ để được bảo vệ an toàn."
+      },
+      {
+        id: 4,
+        topic: "Hoa lưỡng tính",
+        question: "Bông hoa có cả nhị và nhuỵ trên cùng một bông hoa được gọi là gì?",
+        choices: ["Hoa đơn tính", "Hoa đực", "Hoa lưỡng tính", "Hoa cái"],
+        correct: 2,
+        explanation: "Hoa có cả nhị (đực) và nhuỵ (cái) trên cùng một bông gọi là hoa lưỡng tính (ví dụ: hoa bưởi, hoa sen, hoa râm bụt...).",
+        tip: "Mẹo nhỏ: 'Lưỡng' nghĩa là hai - có cả đực và cái cùng chung một bông hoa."
+      },
+      {
+        id: 5,
+        topic: "Hoa đơn tính trong thực tế",
+        question: "Trong các loài hoa dưới đây, loài hoa nào là hoa đơn tính?",
+        choices: ["Hoa bưởi", "Hoa bí ngô (hoặc hoa mướp)", "Hoa sen", "Hoa râm bụt"],
+        correct: 1,
+        explanation: "Hoa bí ngô, hoa mướp, dưa chuột, đu đủ là hoa đơn tính vì hoa đực chỉ có nhị, hoa cái chỉ có nhuỵ.",
+        tip: "Mẹo nhỏ: Hoa cái bí ngô có phần bầu phình to ở cuống sẵn sàng thành quả."
+      },
+      {
+        id: 6,
+        topic: "Hiện tượng thụ phấn",
+        question: "Hiện tượng hạt phấn tiếp xúc và rơi vào đầu nhuỵ được gọi là gì?",
+        choices: ["Sự thụ tinh", "Sự nảy mầm", "Sự thụ phấn", "Sự tạo quả"],
+        correct: 2,
+        explanation: "Sự thụ phấn là hiện tượng đầu nhuỵ nhận được hạt phấn từ bao phấn (nhờ gió, côn trùng hoặc con người).",
+        tip: "Mẹo nhỏ: Hạt phấn chạm đầu nhuỵ = Thụ phấn. Tế bào đực kết hợp noãn = Thụ tinh."
+      },
+      {
+        id: 7,
+        topic: "Thụ phấn nhờ côn trùng",
+        question: "Những loài hoa thụ phấn nhờ côn trùng (ong, bướm) thường có đặc điểm gì?",
+        choices: [
+          "Màu sắc sặc sỡ, có hương thơm và mật ngọt",
+          "Cánh hoa nhỏ li ti, không màu và không mùi",
+          "Hạt phấn rất nhẹ và khô để bay theo gió",
+          "Chỉ nở vào mùa đông lạnh giá"
+        ],
+        correct: 0,
+        explanation: "Hoa thụ phấn nhờ côn trùng có màu sắc sặc sỡ, hương thơm và mật ngọt để hấp dẫn côn trùng đến lấy phấn.",
+        tip: "Mẹo nhỏ: Màu sắc rực rỡ và hương thơm chính là biển chỉ đường cho ong bướm!"
+      },
+      {
+        id: 8,
+        topic: "Quá trình thụ tinh",
+        question: "Sự thụ tinh ở thực vật có hoa diễn ra như thế nào?",
+        choices: [
+          "Côn trùng mang hạt phấn bay trong gió",
+          "Ống phấn đưa tế bào sinh dục đực kết hợp với tế bào sinh dục cái trong noãn tạo hợp tử",
+          "Cánh hoa rụng xuống đất và tự mọc thành cây con mới",
+          "Bầu nhuỵ tự phình to mà không cần hạt phấn"
+        ],
+        correct: 1,
+        explanation: "Ống phấn mọc dài đưa tế bào sinh dục đực kết hợp với tế bào sinh dục cái trong noãn tạo hợp tử. Đó là sự thụ tinh.",
+        tip: "Mẹo nhỏ: Hợp tử là kết quả của sự kết hợp giữa tế bào đực và tế bào cái."
+      },
+      {
+        id: 9,
+        topic: "Sự hình thành hạt và quả",
+        question: "Sau khi thụ tinh, noãn và bầu nhuỵ sẽ lần lượt phát triển thành gì?",
+        choices: [
+          "Noãn thành quả, bầu nhuỵ thành hạt",
+          "Noãn thành đài hoa, bầu nhuỵ thành phôi",
+          "Noãn phát triển thành hạt chứa phôi, bầu nhuỵ phát triển thành quả",
+          "Noãn và bầu nhuỵ biến thành cánh hoa mới"
+        ],
+        correct: 2,
+        explanation: "Hợp tử phát triển thành phôi; noãn phát triển thành hạt chứa phôi; bầu nhuỵ phát triển thành quả chứa hạt.",
+        tip: "Mẹo nhỏ: Bầu nhuỵ ở ngoài -> Quả, Noãn ở trong -> Hạt."
+      },
+      {
+        id: 10,
+        topic: "Vận dụng thực tiễn",
+        question: "Nếu hoa bí ngô cái KHÔNG được thụ phấn và thụ tinh thì điều gì sẽ xảy ra?",
+        choices: [
+          "Hoa cái vẫn phát triển thành quả bí to bình thường",
+          "Hoa cái sẽ bị héo khô và rụng đi, không thể tạo quả",
+          "Cây bí ngô sẽ lập tức chết khô",
+          "Hoa cái biến thành hoa đực"
+        ],
+        correct: 1,
+        explanation: "Nếu không được thụ phấn và thụ tinh, bầu nhuỵ hoa cái sẽ teo tóp, héo khô và rụng đi mà không tạo thành quả được.",
+        tip: "Mẹo nhỏ: Đỉnh núi tri thức đang ở ngay trước mắt bạn!"
+      },
+      {
+        id: 11,
+        topic: "Đặc điểm hoa thụ phấn nhờ gió",
+        question: "Hoa thụ phấn nhờ gió (như hoa cỏ lau, ngô) thường có đặc điểm gì?",
+        choices: [
+          "Cánh hoa to rực rỡ và nhiều mật ngọt",
+          "Hoa không có màu sắc sặc sỡ, hạt phấn nhỏ nhẹ và nhiều",
+          "Chỉ nở vào ban đêm và có mùi rất thơm",
+          "Quả hình thành ngay trước khi nở hoa"
+        ],
+        correct: 1,
+        explanation: "Hoa thụ phấn nhờ gió không cần màu sắc rực rỡ hay hương thơm, nhưng có hạt phấn nhỏ, khô, nhẹ để dễ dàng bay xa theo gió.",
+        tip: "Mẹo nhỏ: Gió không cần nhìn màu hoa hay ngửi mùi thơm!"
+      },
+      {
+        id: 12,
+        topic: "Thành phần của hạt phấn",
+        question: "Tế bào sinh dục đực của thực vật có hoa nằm ở đâu?",
+        choices: ["Trong noãn", "Trong hạt phấn", "Trong đài hoa", "Trong rễ cây"],
+        correct: 1,
+        explanation: "Hạt phấn sinh ra từ bao phấn của nhị hoa và chứa tế bào sinh dục đực.",
+        tip: "Mẹo nhỏ: Hạt phấn chính là nơi cất giữ các tế bào đực."
+      },
+      {
+        id: 13,
+        topic: "Bộ phận bảo vệ hoa",
+        question: "Bộ phận nào bao bọc và bảo vệ nụ hoa khi hoa chưa nở?",
+        choices: ["Đài hoa", "Chỉ nhị", "Noãn", "Ống phấn"],
+        correct: 0,
+        explanation: "Đài hoa thường có màu xanh lục, nằm ngoài cùng có nhiệm vụ bao bọc và bảo vệ các bộ phận bên trong khi nụ hoa chưa nở.",
+        tip: "Mẹo nhỏ: Đài hoa như chiếc áo khoác xanh bảo vệ bông hoa non."
+      },
+      {
+        id: 14,
+        topic: "Bộ phận tạo thành quả",
+        question: "Quả cà chua bạn ăn hàng ngày được phát triển từ bộ phận nào của hoa sau khi thụ tinh?",
+        choices: ["Bầu nhuỵ", "Bao phấn", "Cánh hoa", "Lá đài"],
+        correct: 0,
+        explanation: "Sau khi thụ tinh xong, bầu nhuỵ phát triển lớn lên thành quả thịt chứa các hạt bên trong.",
+        tip: "Mẹo nhỏ: Bầu nhuỵ lớn lên thành quả mọng nước!"
+      },
+      {
+        id: 15,
+        topic: "Cây con mọc từ hạt",
+        question: "Bộ phận nào bên trong hạt sẽ phát triển thành cây con hoàn chỉnh?",
+        choices: ["Vỏ hạt", "Phôi", "Chất dinh dưỡng", "Bao phấn"],
+        correct: 1,
+        explanation: "Phôi được hình thành từ hợp tử và là phần sẽ phát triển thành rễ non, chồi non của cây con mới.",
+        tip: "Mẹo nhỏ: Phôi là mầm sống của toàn bộ cây con."
+      },
+      {
+        id: 16,
+        topic: "Hoa cây mướp",
+        question: "Trên cùng một giàn mướp, bông hoa nào sẽ trực tiếp phát triển thành quả mướp?",
+        choices: [
+          "Hoa đực",
+          "Hoa cái (đã được thụ phấn)",
+          "Bất kỳ bông hoa nào",
+          "Lá mướp"
+        ],
+        correct: 1,
+        explanation: "Chỉ có hoa cái mang bầu nhuỵ (sau khi được thụ phấn) mới có thể phát triển thành quả mướp.",
+        tip: "Mẹo nhỏ: Hoa đực chỉ có nhiệm vụ cung cấp hạt phấn rồi rụng đi."
+      },
+      {
+        id: 17,
+        topic: "Hỗ trợ thụ phấn nhân tạo",
+        question: "Để tăng năng suất cho cây bí ngô hoặc thanh long, người nông dân thường làm gì?",
+        choices: [
+          "Tưới nước thật nhiều vào ban đêm",
+          "Thực hiện thụ phấn nhân tạo bằng cách lấy phấn hoa đực chấm vào đầu nhuỵ hoa cái",
+          "Cắt hết toàn bộ lá cây",
+          "Bọc kín hoa bằng túi nilon"
+        ],
+        correct: 1,
+        explanation: "Thụ phấn nhân tạo giúp đảm bảo 100% hoa cái được nhận hạt phấn, tăng tỷ lệ đậu quả tối đa.",
+        tip: "Mẹo nhỏ: Bàn tay con người giúp các hạt phấn đến đúng nơi cần đến!"
+      },
+      {
+        id: 18,
+        topic: "Chức năng của cánh hoa",
+        question: "Cánh hoa nhiều màu sắc của hoa râm bụt, hoa sen có vai trò chính là gì?",
+        choices: [
+          "Quang hợp tạo thức ăn cho cây",
+          "Thu hút côn trùng (ong, bướm) đến giúp hoa thụ phấn",
+          "Hút nước và chất khoáng từ lòng đất",
+          "Giúp cây đứng vững trước gió bão"
+        ],
+        correct: 1,
+        explanation: "Cánh hoa sặc sỡ và hương thơm có vai trò thu hút các loài côn trùng đến hút mật và mang phấn hoa đi khắp nơi.",
+        tip: "Mẹo nhỏ: Cánh hoa là biển quảng cáo rực rỡ của cây cối!"
+      },
+      {
+        id: 19,
+        topic: "Số lượng hoa đơn tính",
+        question: "Cây dưa hấu có loại hoa nào sau đây?",
+        choices: [
+          "Chỉ có hoa lưỡng tính",
+          "Có hoa đực và hoa cái riêng biệt (hoa đơn tính)",
+          "Không có hoa, chỉ có quả",
+          "Có hoa nhưng không có nhị"
+        ],
+        correct: 1,
+        explanation: "Cây dưa hấu thuộc họ bầu bí, có hoa đực và hoa cái riêng biệt (hoa đơn tính).",
+        tip: "Mẹo nhỏ: Họ bầu bí gồm bí, mướp, dưa hấu, dưa chuột đều là hoa đơn tính."
+      },
+      {
+        id: 20,
+        topic: "Đầu nhuỵ hoa",
+        question: "Đầu nhuỵ của hoa thường có chất dính để làm gì?",
+        choices: [
+          "Bắt dính các hạt phấn khi chúng rơi vào",
+          "Ngăn không cho ong bướm đến gần",
+          "Làm cho hoa mau tàn",
+          "Tiết ra nước tưới cho cây"
+        ],
+        correct: 0,
+        explanation: "Đầu nhuỵ thường có bề mặt ẩm ướt hoặc có chất dính nhờn để giữ chặt hạt phấn khi tiếp xúc.",
+        tip: "Mẹo nhỏ: Chất dính như keo giúp giữ chặt hạt phấn không bị rơi."
+      },
+      {
+        id: 21,
+        topic: "Cây ngô (bắp)",
+        question: "Ở cây ngô (bắp), 'râu ngô' chính là bộ phận nào của hoa cái?",
+        choices: ["Chỉ nhị", "Vòi nhuỵ và đầu nhuỵ", "Cánh hoa", "Lá đài"],
+        correct: 1,
+        explanation: "Mỗi sợi râu ngô chính là một vòi nhuỵ dài vươn ra ngoài để hứng hạt phấn từ bông cờ (hoa đực ở ngọn ngô).",
+        tip: "Mẹo nhỏ: Mỗi sợi râu thụ phấn thành công sẽ tạo thành một hạt ngô tròn trịa!"
+      },
+      {
+        id: 22,
+        topic: "Hoa lưỡng tính quen thuộc",
+        question: "Loài hoa nào dưới đây là hoa lưỡng tính?",
+        choices: ["Hoa đu đủ đực", "Hoa mướp đực", "Hoa phượng", "Hoa bí cái"],
+        correct: 2,
+        explanation: "Hoa phượng có đầy đủ cả đài, tràng (cánh), nhị và nhuỵ trên cùng 1 bông hoa nên là hoa lưỡng tính.",
+        tip: "Mẹo nhỏ: Hoa phượng mùa hè có những cọng nhị dài đỏ uốn cong tuyệt đẹp."
+      },
+      {
+        id: 23,
+        topic: "Ống phấn",
+        question: "Sau khi hạt phấn rơi vào đầu nhuỵ, nó sẽ phát triển bộ phận nào để đưa tế bào đực vào noãn?",
+        choices: ["Rễ phụ", "Ống phấn", "Lá mầm", "Cành non"],
+        correct: 1,
+        explanation: "Hạt phấn nảy mầm mọc ra ống phấn đâm xuyên qua vòi nhuỵ dẫn tế bào đực đến thụ tinh với noãn.",
+        tip: "Mẹo nhỏ: Ống phấn như con đường hầm dẫn tế bào đực vào gặp tế bào cái."
+      },
+      {
+        id: 24,
+        topic: "Sinh sản hữu tính",
+        question: "Sự sinh sản có sự kết hợp giữa tế bào sinh dục đực và tế bào sinh dục cái gọi là gì?",
+        choices: ["Sinh sản vô tính", "Sinh sản hữu tính", "Tự nhân đôi", "Nảy chồi"],
+        correct: 1,
+        explanation: "Sinh sản có sự kết hợp giữa giao tử đực và giao tử cái (tạo hợp tử) gọi là sinh sản hữu tính.",
+        tip: "Mẹo nhỏ: 'Hữu' là có - có sự kết hợp đực và cái."
+      },
+      {
+        id: 25,
+        topic: "Bảo vệ hạt",
+        question: "Vỏ quả có tác dụng gì đối với hạt bên trong?",
+        choices: [
+          "Bảo vệ hạt và giúp phát tán hạt đi xa",
+          "Cung cấp không khí cho rễ cây",
+          "Hút chất đạm cho đất",
+          "Làm cho hạt không thể nảy mầm được"
+        ],
+        correct: 0,
+        explanation: "Vỏ quả giúp bảo vệ hạt tránh sự tấn công của thời tiết, côn trùng và giúp phát tán hạt nhờ động vật ăn quả.",
+        tip: "Mẹo nhỏ: Quả ngọt bảo vệ hạt và nhờ động vật mang hạt đi gieo trồng khắp nơi."
+      },
+      {
+        id: 26,
+        topic: "Vị trí của noãn",
+        question: "Noãn của hoa nằm ở vị trí nào trong cấu tạo cơ quan sinh sản cái?",
+        choices: ["Nằm trong bao phấn", "Nằm sâu trong bầu nhuỵ", "Nằm ngoài cánh hoa", "Nằm trên lá đài"],
+        correct: 1,
+        explanation: "Noãn nằm bên trong bầu nhuỵ để được che chở an toàn.",
+        tip: "Mẹo nhỏ: Noãn được giấu kín bên trong bầu nhuỵ."
+      },
+      {
+        id: 27,
+        topic: "Hoa cây lúa",
+        question: "Cây lúa thụ phấn chủ yếu nhờ tác nhân nào?",
+        choices: ["Nhờ ong bướm", "Nhờ gió và tự thụ phấn", "Nhờ chim chóc", "Nhờ dòng nước biển"],
+        correct: 1,
+        explanation: "Hoa lúa nhỏ li ti, nở trong thời gian ngắn và thụ phấn chủ yếu nhờ gió hoặc tự thụ phấn.",
+        tip: "Mẹo nhỏ: Cánh đồng lúa mênh mông đón gió rung rinh thụ phấn!"
+      },
+      {
+        id: 28,
+        topic: "Nhận biết hoa cái",
+        question: "Khi quan sát cây mướp hoặc bí, làm thế nào để nhận biết bông hoa cái?",
+        choices: [
+          "Bông hoa có mùi hắc",
+          "Phần cuống hoa phình to thành một bầu quả nhỏ",
+          "Bông hoa có màu đen",
+          "Bông hoa chỉ mọc dưới gốc rễ"
+        ],
+        correct: 1,
+        explanation: "Hoa cái có phần bầu nhuỵ ở cuống hoa phình to trông như quả non thu nhỏ.",
+        tip: "Mẹo nhỏ: Thấy quả non ở cuống hoa là biết ngay đó là hoa cái!"
+      },
+      {
+        id: 29,
+        topic: "Tạo giống mới",
+        question: "Con người có thể tạo ra các giống hoa hoặc quả mới bằng cách nào?",
+        choices: [
+          "Ngâm cây trong nước đá",
+          "Thụ phấn chéo giữa các giống cây khác nhau có đặc tính tốt",
+          "Tưới nước ngọt có đường",
+          "Bón thật nhiều muối ăn"
+        ],
+        correct: 1,
+        explanation: "Thụ phấn nhân tạo giữa hai giống cây khác nhau (lai giống) giúp kết hợp các ưu điểm của cả bố và mẹ để tạo ra giống mới vượt trội.",
+        tip: "Mẹo nhỏ: Lai tạo giống giúp quả ngon hơn và kháng sâu bệnh tốt hơn."
+      },
+      {
+        id: 30,
+        topic: "Ý nghĩa của thực vật có hoa",
+        question: "Quá trình sinh sản của thực vật có hoa mang lại lợi ích gì cho con người và tự nhiên?",
+        choices: [
+          "Cung cấp lương thực, thực phẩm, hoa quả và duy trì hệ sinh thái xanh",
+          "Làm cho Trái Đất nóng lên",
+          "Làm cạn kiệt nguồn nước ngầm",
+          "Làm giảm lượng khí ô-xy trong không khí"
+        ],
+        correct: 0,
+        explanation: "Thực vật có hoa tạo ra lương thực (lúa, ngô), củ quả, rau xanh, tạo cảnh quan và cung cấp ô-xy cho sự sống trên Trái Đất.",
+        tip: "Mẹo nhỏ: Yêu thiên nhiên và bảo vệ cây xanh là bảo vệ cuộc sống của chính chúng ta!"
+      }
+    ];
+
+    /* Game Variables */
+    let currentQuestions = [];
+    let currentStageIndex = 0;
+    let selectedOptionIndex = null;
+    let score = 1350;
+    let coins = 50;
+    let lives = 3;
+    let timer = 45;
+    let timerInterval = null;
+    let isSubmitted = false;
+    let gameStarted = false;
+
+    /* Items count */
+    let itemEliminateCount = 2;
+    let itemTimeCount = 1;
+    let itemShieldCount = 1;
+    let isShieldActive = false;
+
+    /* Web Audio Sound Engine */
+    let audioCtx = null;
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (type === 'click') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(600, now);
+          osc.frequency.exponentialRampToValueAtTime(850, now + 0.05);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        } else if (type === 'correct') {
+          [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+            gain.gain.setValueAtTime(0.2, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.25);
+          });
+        } else if (type === 'wrong') {
+          [311.13, 277.18].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+            gain.gain.setValueAtTime(0.18, now + idx * 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.12);
+            osc.stop(now + idx * 0.12 + 0.25);
+          });
+        } else if (type === 'item') {
+          [440, 659.25, 880].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+            gain.gain.setValueAtTime(0.2, now + idx * 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.18);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.06);
+            osc.stop(now + idx * 0.06 + 0.18);
+          });
+        } else if (type === 'victory') {
+          [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+            gain.gain.setValueAtTime(0.25, now + idx * 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.4);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.1);
+            osc.stop(now + idx * 0.1 + 0.4);
+          });
+        }
+      } catch (e) {}
+    }
+
+    /* Fullscreen Toggle */
+    function toggleFullscreen() {
+      playSound('click');
+      const elem = document.documentElement;
+      const btn = document.getElementById('btnFullscreen');
+      
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (elem.requestFullscreen) {
+          elem.requestFullscreen().catch(() => {});
+        } else if (elem.webkitRequestFullscreen) {
+          elem.webkitRequestFullscreen();
+        }
+        if (btn) btn.innerHTML = '<i class="fa-solid fa-compress"></i>';
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+        if (btn) btn.innerHTML = '<i class="fa-solid fa-expand"></i>';
+      }
+    }
+
+    /* Shuffle 10 questions from 30 */
+    function prepareGameQuestions() {
+      const shuffled = [...FULL_QUESTION_BANK].sort(() => Math.random() - 0.5);
+      currentQuestions = shuffled.slice(0, 10).map(q => {
+        const originalChoices = q.choices.map((text, idx) => ({ text, isCorrect: idx === q.correct }));
+        const shuffledChoices = originalChoices.sort(() => Math.random() - 0.5);
+        return {
+          ...q,
+          choices: shuffledChoices.map(c => c.text),
+          correct: shuffledChoices.findIndex(c => c.isCorrect)
+        };
+      });
+    }
+
+    /* Start Button Action */
+    function startGameAction() {
+      playSound('item');
+      gameStarted = true;
+      document.getElementById('startGreetingBox').classList.add('hidden');
+      document.getElementById('questionContentBox').classList.remove('hidden');
+      loadCurrentStage();
+    }
+
+    /* Render Stage Nodes on Left Ladder */
+    function renderStageNodes() {
+      const container = document.getElementById('stageNodesTrack');
+      if (!container) return;
+      container.innerHTML = '';
+
+      for (let i = 1; i <= 10; i++) {
+        const stageNum = i;
+        const isCurrent = (i - 1) === currentStageIndex && gameStarted;
+        const isPassed = (i - 1) < currentStageIndex && gameStarted;
+
+        const row = document.createElement('div');
+        row.className = "flex items-center gap-2 px-1 py-0.5";
+
+        let nodeClass = "milestone-node locked";
+        let nodeIcon = `<i class="fa-solid fa-lock text-[10px]"></i>`;
+
+        if (isPassed) {
+          nodeClass = "milestone-node passed";
+          nodeIcon = `<i class="fa-solid fa-check text-xs"></i>`;
+        } else if (isCurrent) {
+          nodeClass = "milestone-node current";
+          nodeIcon = `${stageNum}`;
+        }
+
+        row.innerHTML = `
+          <div class="${nodeClass}">${nodeIcon}</div>
+          <span class="text-xs sm:text-sm font-bold ${isCurrent ? 'text-amber-300 font-extrabold text-sm sm:text-base' : isPassed ? 'text-emerald-300' : 'text-slate-400'}">Chặng ${stageNum}</span>
+          ${isCurrent ? '<i class="fa-solid fa-caret-left text-amber-400 text-sm ml-auto animate-bounce"></i>' : ''}
+        `;
+        container.appendChild(row);
+      }
+    }
+
+    /* Load Stage */
+    function loadCurrentStage() {
+      isSubmitted = false;
+      selectedOptionIndex = null;
+      clearInterval(timerInterval);
+      timer = 45;
+
+      const q = currentQuestions[currentStageIndex];
+      const feedbackBanner = document.getElementById('resultFeedbackBanner');
+      if (feedbackBanner) {
+        feedbackBanner.classList.add('hidden');
+        feedbackBanner.innerText = '';
+      }
+
+      document.getElementById('stageBadgeText').innerText = `CHẶNG ${currentStageIndex + 1} / 10`;
+      document.getElementById('topicTag').innerText = `🌿 ${q.topic}`;
+      document.getElementById('questionText').innerText = q.question;
+      document.getElementById('hintTipText').innerText = q.tip;
+
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`choice-${i}`);
+        if (btn) {
+          const spanText = btn.querySelector('.choice-text');
+          if (spanText) spanText.innerText = q.choices[i];
+          btn.disabled = false;
+          btn.className = "choice-row group w-full rounded-xl sm:rounded-2xl p-2.5 px-3.5 flex items-center gap-3 text-left active:scale-[0.99]";
+        }
+      }
+
+      updateProgressVisuals();
+      renderStageNodes();
+      startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        timer--;
+        updateTimerDisplay();
+        if (timer <= 0) {
+          clearInterval(timerInterval);
+          handleTimeOut();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(timer / 60)).padStart(2, '0');
+      const s = String(timer % 60).padStart(2, '0');
+      const displayEl = document.getElementById('timerDisplay');
+      if (displayEl) {
+        displayEl.innerText = `${m}:${s}`;
+        if (timer <= 10) {
+          displayEl.classList.add('text-red-400', 'animate-pulse');
+          displayEl.classList.remove('text-amber-300');
+        } else {
+          displayEl.classList.remove('text-red-400', 'animate-pulse');
+          displayEl.classList.add('text-amber-300');
+        }
+      }
+    }
+
+    function handleTimeOut() {
+      if (isSubmitted) return;
+      playSound('wrong');
+      loseLife("Đã hết thời gian của chặng này!");
+    }
+
+    /* Power-ups */
+    function syncItemBadges() {
+      const elBadge = document.getElementById('badgeEliminate');
+      if (elBadge) elBadge.innerText = itemEliminateCount;
+      const tBadge = document.getElementById('badgeTime');
+      if (tBadge) tBadge.innerText = itemTimeCount;
+      const sBadge = document.getElementById('badgeShield');
+      if (sBadge) sBadge.innerText = itemShieldCount;
+    }
+
+    function useItemEliminate() {
+      if (!gameStarted || itemEliminateCount <= 0 || isSubmitted) return;
+      const q = currentQuestions[currentStageIndex];
+      const wrongIndices = [0, 1, 2, 3].filter(idx => idx !== q.correct);
+      const availableWrong = wrongIndices.filter(idx => !document.getElementById(`choice-${idx}`).disabled);
+      if (availableWrong.length === 0) return;
+
+      const toDisable = availableWrong[Math.floor(Math.random() * availableWrong.length)];
+      const btn = document.getElementById(`choice-${toDisable}`);
+      btn.disabled = true;
+      btn.className += " opacity-40 line-through bg-slate-200 cursor-not-allowed";
+
+      itemEliminateCount--;
+      syncItemBadges();
+      playSound('item');
+    }
+
+    function useItemTime() {
+      if (!gameStarted || itemTimeCount <= 0 || isSubmitted) return;
+      timer += 30;
+      updateTimerDisplay();
+      itemTimeCount--;
+      syncItemBadges();
+      playSound('item');
+    }
+
+    function useItemShield() {
+      if (!gameStarted || itemShieldCount <= 0 || isShieldActive || isSubmitted) return;
+      isShieldActive = true;
+      itemShieldCount--;
+      syncItemBadges();
+      document.getElementById('shieldIndicator').classList.remove('hidden');
+      playSound('item');
+    }
+
+    function buyLife() {
+      if (coins >= 30) {
+        coins -= 30;
+        lives++;
+        updateHudStats();
+        playSound('item');
+      }
+    }
+
+    function loseLife(reason) {
+      lives--;
+      updateHudStats();
+      if (lives <= 0) {
+        showGameOver(reason);
+      }
+    }
+
+    /* Option Selection */
+    function selectOption(index) {
+      if (isSubmitted || !gameStarted) return;
+      selectedOptionIndex = index;
+
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`choice-${i}`);
+        if (btn && !btn.disabled) {
+          if (i === index) btn.classList.add('selected');
+          else btn.classList.remove('selected');
+        }
+      }
+
+      submitAnswer(index);
+    }
+
+    function submitAnswer(index) {
+      if (isSubmitted) return;
+      isSubmitted = true;
+      clearInterval(timerInterval);
+
+      const q = currentQuestions[currentStageIndex];
+      const isCorrect = (index === q.correct);
+      const chosenBtn = document.getElementById(`choice-${index}`);
+      const correctBtn = document.getElementById(`choice-${q.correct}`);
+      const feedbackBanner = document.getElementById('resultFeedbackBanner');
+
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`choice-${i}`);
+        if (btn && i !== index && i !== q.correct) {
+          btn.classList.add('opacity-50');
+        }
+      }
+
+      if (isCorrect) {
+        playSound('correct');
+        if (chosenBtn) {
+          chosenBtn.classList.remove('selected');
+          chosenBtn.classList.add('correct');
+        }
+
+        if (feedbackBanner) {
+          feedbackBanner.className = "my-1 py-1.5 px-3 rounded-xl text-center font-game font-black text-xs sm:text-base bg-emerald-100 text-emerald-800 border-2 border-emerald-500 shadow-md animate-bounce";
+          feedbackBanner.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> CHÍNH XÁC! +20 điểm & +10 xu 🌟`;
+          feedbackBanner.classList.remove('hidden');
+        }
+
+        score += 20;
+        coins += 10;
+        updateHudStats();
+        updateProgressVisuals();
+        renderStageNodes();
+
+        setTimeout(() => {
+          openExplanationModal(true, q);
+        }, 850);
+      } else {
+        playSound('wrong');
+        if (chosenBtn) {
+          chosenBtn.classList.remove('selected');
+          chosenBtn.classList.add('wrong');
+        }
+        if (correctBtn) correctBtn.classList.add('correct');
+
+        if (feedbackBanner) {
+          feedbackBanner.className = "my-1 py-1.5 px-3 rounded-xl text-center font-game font-black text-xs sm:text-base bg-rose-100 text-rose-800 border-2 border-rose-500 shadow-md";
+          if (isShieldActive) {
+            isShieldActive = false;
+            document.getElementById('shieldIndicator').classList.add('hidden');
+            feedbackBanner.innerHTML = `<i class="fa-solid fa-shield-halved text-blue-600 mr-1"></i> CHƯA ĐÚNG! Khiên đã bảo vệ bạn.`;
+          } else {
+            loseLife("Chọn chưa chính xác!");
+            feedbackBanner.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600 mr-1"></i> CHƯA CHÍNH XÁC! Mất 1 mạng ❤️`;
+          }
+          feedbackBanner.classList.remove('hidden');
+        }
+
+        setTimeout(() => {
+          openExplanationModal(false, q);
+        }, 1000);
+      }
+    }
+
+    function updateHudStats() {
+      const scoreEl = document.getElementById('playerScore');
+      const livesEl = document.getElementById('playerLivesNum');
+      if (scoreEl) scoreEl.innerText = score.toLocaleString('vi-VN');
+      if (livesEl) livesEl.innerText = lives;
+    }
+
+    function updateProgressVisuals() {
+      const progressPercent = Math.round(((currentStageIndex + 1) / 10) * 100);
+      const ring = document.getElementById('progressRadial');
+      if (ring) ring.setAttribute('stroke-dasharray', `${progressPercent}, 100`);
+      
+      const gaugeStage = document.getElementById('gaugeStageText');
+      const gaugePercent = document.getElementById('gaugePercentText');
+      if (gaugeStage) gaugeStage.innerText = `${currentStageIndex + 1} / 10`;
+      if (gaugePercent) gaugePercent.innerHTML = `Đã leo được <span class="text-amber-300 font-extrabold">${progressPercent}%</span> chặng`;
+
+      const altitudes = [
+        "Chân núi (0m)", "Rừng thông xanh (300m)", "Vách đá rêu (650m)", 
+        "Cầu dây treo (950m)", "Suối thượng nguồn (1.300m)", "Vườn hoa dại (1.700m)", 
+        "Đồi phấn hoa (2.100m)", "Mỏm đại bàng (2.500m)", "Tầng mây bạc (2.850m)", "Đỉnh Núi Tuyết (3.143m)"
+      ];
+      const altLabel = document.getElementById('altitudeLabel');
+      if (altLabel) altLabel.innerText = altitudes[currentStageIndex] || "Đỉnh núi";
+    }
+
+    function openExplanationModal(isSuccess, q) {
+      const modal = document.getElementById('explanationModal');
+      const title = document.getElementById('modalTitle');
+      const subtitle = document.getElementById('modalSubtitle');
+      const icon = document.getElementById('modalStatusIcon');
+      const text = document.getElementById('modalExplanationText');
+
+      if (!modal) return;
+
+      if (isSuccess) {
+        if (icon) {
+          icon.className = "w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl flex-shrink-0";
+          icon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+        }
+        if (title) {
+          title.innerText = "Chính xác! Bước tiến tuyệt vời!";
+          title.className = "font-game text-lg font-black text-emerald-400";
+        }
+        if (subtitle) subtitle.innerText = "Bạn đã tiếp thu trọn vẹn kiến thức này.";
+      } else {
+        if (icon) {
+          icon.className = "w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl flex-shrink-0";
+          icon.innerHTML = '<i class="fa-solid fa-lightbulb"></i>';
+        }
+        if (title) {
+          title.innerText = "Cùng ghi nhớ kiến thức này nhé!";
+          title.className = "font-game text-lg font-black text-amber-400";
+        }
+        if (subtitle) subtitle.innerText = "Đọc kỹ giải thích để vượt qua các chặng tiếp theo nhé.";
+      }
+
+      if (text) text.innerText = q.explanation;
+      modal.classList.remove('hidden');
+    }
+
+    function closeExplanationModal() {
+      const modal = document.getElementById('explanationModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function nextStage() {
+      closeExplanationModal();
+      if (currentStageIndex < currentQuestions.length - 1) {
+        currentStageIndex++;
+        loadCurrentStage();
+      } else {
+        triggerVictory();
+      }
+    }
+
+    function triggerVictory() {
+      clearInterval(timerInterval);
+      playSound('victory');
+      const finalScoreEl = document.getElementById('finalScore');
+      if (finalScoreEl) finalScoreEl.innerText = score.toLocaleString('vi-VN');
+      const vicModal = document.getElementById('victoryModal');
+      if (vicModal) vicModal.classList.remove('hidden');
+
+      if (window.confetti) {
+        confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+        setTimeout(() => confetti({ particleCount: 150, spread: 100, origin: { y: 0.5 } }), 400);
+      }
+    }
+
+    function showGameOver(reason) {
+      clearInterval(timerInterval);
+      const reasonEl = document.getElementById('gameOverReason');
+      const scoreEl = document.getElementById('gameOverScore');
+      if (reasonEl) reasonEl.innerText = reason || "Bạn đã hết lượt chơi của hành trình.";
+      if (scoreEl) scoreEl.innerText = score.toLocaleString('vi-VN');
+      const goModal = document.getElementById('gameOverModal');
+      if (goModal) goModal.classList.remove('hidden');
+    }
+
+    function restartGame() {
+      currentStageIndex = 0;
+      score = 1350;
+      coins = 50;
+      lives = 3;
+      itemEliminateCount = 2;
+      itemTimeCount = 1;
+      itemShieldCount = 1;
+      isShieldActive = false;
+      gameStarted = false;
+
+      prepareGameQuestions();
+      syncItemBadges();
+      document.getElementById('shieldIndicator').classList.add('hidden');
+      document.getElementById('victoryModal').classList.add('hidden');
+      document.getElementById('gameOverModal').classList.add('hidden');
+      document.getElementById('explanationModal').classList.add('hidden');
+
+      document.getElementById('startGreetingBox').classList.remove('hidden');
+      document.getElementById('questionContentBox').classList.add('hidden');
+
+      updateHudStats();
+      renderStageNodes();
+      updateProgressVisuals();
+    }
+
+    // Auto initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      prepareGameQuestions();
+      updateHudStats();
+      syncItemBadges();
+      renderStageNodes();
+      updateProgressVisuals();
+    });
+  </script>
+</body>
+</html>
